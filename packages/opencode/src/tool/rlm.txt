@@ -1,0 +1,21 @@
+Run a Recursive Language Model (RLM) over a (potentially huge) context to answer a query without filling your own context window.
+
+The RLM spawns a root LM in a REPL environment that holds the context as a `context` variable, and a `sub_llm` function it can call recursively. It iteratively writes code blocks, inspects state, and aggregates an answer — returning only the final string to you.
+
+Use this tool when:
+- The relevant context exceeds the model's effective long-context budget (>200K tokens, or a million lines of logs / a giant file / a corpus of docs).
+- You want a sub-LM to be cheaper than the root LM (default: same model; you can override with the `subModel` parameter).
+- The user asks a question that requires reading through massive material that doesn't fit cleanly into chunks you can pre-summarize.
+
+Parameters:
+- `query` (required): The question to answer.
+- `context` (required-OR): The corpus to reason over, inline. Provide either this or `contextPath`.
+- `contextPath` (required-OR): Absolute path to a file whose contents are the corpus.
+- `maxIterations` (optional, default 10): Hard cap on root-loop iterations.
+- `flavor` (optional, default "js"): REPL backend — "js" for an in-process JavaScript REPL, "python" for a python3 subprocess.
+- `rootModel` (optional, default "gpt-4o-mini"): Root LM identifier (provider-prefixed: e.g. "openai/gpt-5", "anthropic/claude-haiku-4-5").
+- `subModel` (optional): Sub-LM identifier; falls back to `rootModel`.
+
+The tool returns the final answer string. It does NOT stream intermediate REPL output back to you — by design, the whole point of RLM is to keep that bloat out of your context window. If you need to see the trace, run it via the standalone CLI in `packages/rlm`.
+
+Do NOT use this tool for short queries, normal tool-use, or anything that fits comfortably in your own context window. The cost of spinning up the RLM (multiple model calls, REPL boot) is only worth it for genuinely large inputs.

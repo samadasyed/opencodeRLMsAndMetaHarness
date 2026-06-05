@@ -1,0 +1,28 @@
+Run one or more iterations of a Meta-Harness search. Meta-Harness is an agentic optimization loop that proposes, evaluates, and frontier-tracks candidate "harnesses" — the code (prompts, retrieval, completion checks) wrapping a fixed base model. See https://yoonholee.com/meta-harness/.
+
+This tool boots a search rooted at a directory you specify, runs N iterations against a user-supplied evaluator module, and returns a structured summary (top of frontier, deltas, scores). The proposer reads ALL prior candidates' source, scores, and execution traces from the filesystem — the central insight of Meta-Harness vs. summary-based optimizers.
+
+Parameters:
+- `rootDir` (required): Absolute or relative path where candidates/ and logs/ will live. Created if missing.
+- `run` (optional, default "default"): Logical run id; isolates this run's logs under logs/<run>/.
+- `iterations` (optional, default 1): Number of search iterations to run in this call. Each iteration: propose → validate → evaluate → frontier update.
+- `evaluatorPath` (required): Absolute path to a TS/JS module whose default export implements the `Evaluator` interface (`{ tasks(): Task[], evaluate(dir, task, opts): Promise<EvalResult>, validate?(...): Promise<string|null> }`).
+- `provider` (optional, default "openai"): Proposer provider — "openai" | "anthropic" | "claude-code". The "claude-code" option shells out to the `claude` CLI and matches the reference Python implementation.
+- `model` (optional, default "gpt-4o-mini"): Model id for the proposer (e.g. "gpt-5", "claude-haiku-4-5-20251001", "opus" for claude-code).
+- `domain` (optional): One-line description of the domain (e.g. "text classification") injected into the proposer system prompt.
+- `harnessSpec` (optional): Description of how a single candidate harness should be structured. The proposer will follow it when writing files.
+- `finalHeldOut` (optional, default false): Run a final held-out evaluation pass over the surviving frontier after all iterations complete.
+
+Returns:
+- `iterations`: One summary entry per iteration (best primary, delta, candidates evaluated).
+- `frontier`: Top 5 candidates by primary score, with their per-task breakdown.
+
+When NOT to use:
+- The evaluator is expensive (single eval > a few minutes) AND you want responsive interaction. Run via the CLI instead.
+- You don't have a held-out evaluation set. Meta-Harness needs a clear scalar metric.
+- The base model varies between iterations. Meta-Harness searches over the harness while the model stays fixed.
+
+Side effects:
+- Writes candidate source code under rootDir/candidates/.
+- Writes logs (JSONL summary, JSON frontier, raw traces) under rootDir/logs/<run>/.
+- May spawn subprocesses (bash, claude CLI) depending on the proposer + evaluator.

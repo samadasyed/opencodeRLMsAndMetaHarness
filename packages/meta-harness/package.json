@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "version": "0.1.0",
+  "name": "@opencode-ai/meta-harness",
+  "description": "Meta-Harness: end-to-end optimization of model harnesses via a filesystem-grounded coding-agent proposer (Yoonho Lee et al., 2026), ported for opencode.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsgo --noEmit",
+    "test": "bun test --timeout 60000",
+    "cli": "bun run src/cli.ts"
+  },
+  "bin": {
+    "meta-harness": "./bin/meta-harness"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./filesystem": "./src/filesystem.ts",
+    "./frontier": "./src/frontier.ts",
+    "./proposer": "./src/proposer/index.ts",
+    "./proposer/native": "./src/proposer/native.ts",
+    "./proposer/claude-code": "./src/proposer/claude-code.ts",
+    "./prompts": "./src/proposer/prompts.ts",
+    "./runner": "./src/runner.ts",
+    "./types": "./src/types.ts"
+  },
+  "devDependencies": {
+    "@tsconfig/bun": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native-preview": "catalog:"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "3.0.71",
+    "@ai-sdk/openai": "3.0.53",
+    "ai": "catalog:",
+    "zod": "catalog:"
+  }
+}
