@@ -6,7 +6,21 @@ network — because the value being demonstrated is the machinery (recursive
 REPL navigation; propose→evaluate→frontier search), not a particular
 model's cleverness. Each one upgrades to live models if you provide a key.
 
+## Setup (one-time)
+
 Prereq: [Bun](https://bun.sh) (`curl -fsSL https://bun.sh/install | bash`).
+
+Install dependencies once from the repo root:
+
+```bash
+bun install --ignore-scripts
+```
+
+`--ignore-scripts` skips an unrelated native build (`tree-sitter-powershell`,
+which needs `node-gyp`) that the demos don't use. Without it, a plain
+`bun install` may fail on that build; with it, the demos resolve everything
+they need (`ai`, `@ai-sdk/*`, `zod`). If you skip this step you'll see
+`Cannot find package 'ai'` when running a demo.
 
 ## RLM — needle in a haystack
 
